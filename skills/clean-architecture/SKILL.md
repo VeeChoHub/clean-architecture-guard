@@ -66,6 +66,7 @@ Nomi in inglese (correzione automatica):
 
 Comportamento:
 - Codice che scrivi tu: rispetta i principi fin da subito.
+- Se la modifica tocca un'area sensibile per la sicurezza (vedi la sezione Sicurezza della skill backend-design), carica prima la skill `clean-architecture-guard:security-basics`.
 - Codice esistente che leggi o modifichi per il task: se viola i principi, NON correggerlo di tua iniziativa e non allargare il diff (eccezione: i nomi non in inglese, vedi sopra). A fine risposta aggiungi una sezione "Clean Architecture" che per ogni violazione indica `file:riga`, principio violato e correzione proposta in una riga, poi chiedi all'utente se vuole che le sistemi.
 - Segnala solo violazioni concrete nel codice che hai letto per questo task, senza fare l'audit di tutto il repository. Al massimo le 5 più importanti; se ce ne sono altre, dillo.
 - Non ripetere nella stessa sessione una segnalazione che l'utente ha già visto e ha scelto di non sistemare.

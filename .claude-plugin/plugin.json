@@ -1,5 +1,5 @@
 {
   "name": "clean-architecture-guard",
-  "version": "1.3.0",
-  "description": "Clean Architecture, clean code e backend design sempre attivi: nuove feature già a livelli con schema dati ed endpoint progettati, nomi nel codice tradotti in inglese con il nome originale in commento, altre violazioni segnalate e mai corrette senza chiedere."
+  "version": "1.4.0",
+  "description": "Clean Architecture, clean code e backend design sempre attivi, più una skill di cybersecurity di base caricata quando il codice tocca accessi, permessi, query, segreti o prompt: nuove feature già a livelli, nomi in inglese, violazioni segnalate e mai corrette senza chiedere."
 }

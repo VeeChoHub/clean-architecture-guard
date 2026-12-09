@@ -1,11 +1,13 @@
 {
   "name": "clean-architecture-guard",
-  "owner": { "name": "VeeChoHub" },
+  "owner": {
+    "name": "VeeChoHub"
+  },
   "plugins": [
     {
       "name": "clean-architecture-guard",
       "source": "./",
-      "description": "Clean Architecture, clean code e backend design sempre attivi."
+      "description": "Clean Architecture, clean code, backend design e cybersecurity di base."
     }
   ]
 }

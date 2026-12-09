@@ -7,11 +7,12 @@ Plugin per Claude Code che tiene sempre attive Clean Architecture, clean code e 
 - i nomi nel codice sono in inglese: nei file che Claude modifica, quelli in un'altra lingua vengono tradotti in automatico, con il nome originale in un commento accanto alla dichiarazione (`// it: calcolaTotale`). Restano invariati testi per l'utente, commenti, nomi di file e cartelle e nomi salvati o esposti all'esterno (colonne, campi JSON, API), per cui si usa la mappatura del framework;
 - le altre violazioni nel codice esistente vengono segnalate a fine risposta con `file:riga` e una correzione proposta, mai corrette senza chiedere. Problemi di sicurezza e rischi di perdita di dati vengono segnalati per primi.
 
-Le regole sono in due skill:
-- `skills/clean-architecture/SKILL.md`: livelli, regola delle dipendenze, clean code;
-- `skills/backend-design/SKILL.md`: modello dati e migrazioni, endpoint, logica e transazioni, sicurezza, log.
+Le regole sono in tre skill:
+- `skills/clean-architecture/SKILL.md` (sempre attiva): livelli, regola delle dipendenze, convenzioni del progetto, nomi in inglese, clean code;
+- `skills/backend-design/SKILL.md` (sempre attiva): modello dati e migrazioni, endpoint, logica e transazioni, sicurezza minima, log;
+- `skills/security-basics/SKILL.md` (caricata quando serve): cybersecurity di base. SQL e NoSQL injection, prompt injection, autenticazione, autorizzazione e IDOR, policy RLS, regole Firebase, segreti, CORS e CSRF, upload, webhook, pagamenti. Claude la carica prima di toccare codice sensibile: accessi, permessi, query con input esterni, segreti, dati personali, prompt e tool di un LLM.
 
-Un hook `SessionStart` carica tutte le skill in ogni sessione; un hook `PostToolUse` le ricorda dopo ogni modifica a un file di codice, a uno schema (`.prisma`, `.graphql`) o a una migrazione (`.sql`). Richiede `jq`.
+Un hook `SessionStart` carica in ogni sessione le due skill sempre attive. Un hook `PostToolUse`, dopo ogni modifica a un file di codice, a uno schema (`.prisma`, `.graphql`) o a una migrazione (`.sql`), ricorda le regole; se il file sembra sensibile (dal nome, come `auth`, `policy`, `.rules`, `.env`, o dal contenuto, come `CREATE POLICY`, `password`, `innerHTML`), ricorda anche di caricare `security-basics`. Richiede `jq`.
 
 ## Installazione
 
