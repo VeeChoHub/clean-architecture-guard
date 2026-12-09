@@ -1,0 +1,11 @@
+{
+  "name": "clean-architecture-guard",
+  "owner": { "name": "VeeChoHub" },
+  "plugins": [
+    {
+      "name": "clean-architecture-guard",
+      "source": "./",
+      "description": "Clean Architecture e clean code sempre attivi."
+    }
+  ]
+}
