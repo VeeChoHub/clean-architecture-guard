@@ -8,11 +8,11 @@ Plugin per Claude Code che tiene sempre attive Clean Architecture, clean code e 
 - le altre violazioni nel codice esistente vengono segnalate a fine risposta con `file:riga` e una correzione proposta, mai corrette senza chiedere. Problemi di sicurezza e rischi di perdita di dati vengono segnalati per primi.
 
 Le regole sono in tre skill:
-- `skills/clean-architecture/SKILL.md` (sempre attiva): livelli, regola delle dipendenze, convenzioni del progetto, nomi in inglese, clean code;
-- `skills/backend-design/SKILL.md` (sempre attiva): modello dati e migrazioni, endpoint, logica e transazioni, sicurezza minima, log;
+- `skills/clean-architecture/SKILL.md` (caricata prima di scrivere qualsiasi codice): livelli, anche nel frontend, regola delle dipendenze, convenzioni del progetto, nomi in inglese, clean code;
+- `skills/backend-design/SKILL.md` (caricata per il lavoro lato server): modello dati e migrazioni, endpoint, logica e transazioni, sicurezza minima, log;
 - `skills/security-basics/SKILL.md` (caricata quando serve): cybersecurity di base. SQL e NoSQL injection, prompt injection, autenticazione, autorizzazione e IDOR, policy RLS, regole Firebase, segreti, CORS e CSRF, upload, webhook, pagamenti. Claude la carica prima di toccare codice sensibile: accessi, permessi, query con input esterni, segreti, dati personali, prompt e tool di un LLM.
 
-Un hook `SessionStart` carica in ogni sessione le due skill sempre attive. Un hook `PostToolUse`, dopo ogni modifica a un file di codice, a uno schema (`.prisma`, `.graphql`) o a una migrazione (`.sql`), ricorda le regole; se il file sembra sensibile (dal nome, come `auth`, `policy`, `.rules`, `.env`, o dal contenuto, come `CREATE POLICY`, `password`, `innerHTML`), ricorda anche di caricare `security-basics`. Richiede `jq`.
+Un hook `SessionStart` carica in ogni sessione un nucleo breve di regole (`hooks/session-context.md`), che impone a Claude di caricare le skill complete con lo strumento Skill prima di scrivere codice. Il nucleo deve restare breve: dei testi troppo lunghi aggiunti da un hook, Claude Code mostra al modello solo un'anteprima. Un hook `PostToolUse`, dopo ogni modifica a un file di codice, a uno schema (`.prisma`, `.graphql`) o a una migrazione (`.sql`), ricorda le regole e di caricare le skill se non è ancora stato fatto; se il file sembra sensibile (dal nome, come `auth`, `policy`, `.rules`, `.env`, o dal contenuto, come `CREATE POLICY`, `password`, `innerHTML`), ricorda anche di caricare `security-basics`. Richiede `jq`.
 
 ## Installazione
 

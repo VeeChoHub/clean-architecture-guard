@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Carica in ogni sessione le skill sempre attive. Le altre (security-basics) le carica Claude quando servono.
-dir="$(dirname "$0")/../skills"
-for name in clean-architecture backend-design; do
-  awk 'NR==1&&/^---$/{f=1;next} f&&/^---$/{f=0;next} !f' "$dir/$name/SKILL.md"
-done | jq -Rs '{hookSpecificOutput:{hookEventName:"SessionStart",additionalContext:.}}'
+# Carica in ogni sessione un nucleo breve di regole. Deve restare sotto il limite di Claude Code per il testo
+# degli hook (oltre, il modello ne vede solo un'anteprima): le regole complete sono nelle skill, caricate con lo strumento Skill.
+jq -Rs '{hookSpecificOutput:{hookEventName:"SessionStart",additionalContext:.}}' "$(dirname "$0")/session-context.md"

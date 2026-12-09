@@ -1,6 +1,6 @@
 ---
 name: clean-architecture
-description: Clean Architecture e clean code sempre attivi. Usala quando scrivi, crei o modifichi codice, quando sviluppi una nuova feature, quando trovi nomi nel codice non in inglese o quando leggi codice che viola regola delle dipendenze, separazione dei livelli o clean code.
+description: Clean Architecture e clean code sempre attivi. Caricala prima di scrivere, creare o modificare codice, backend o frontend (anche una landing page statica o un progetto appena creato), quando sviluppi una nuova feature, quando trovi nomi nel codice non in inglese o quando leggi codice che viola regola delle dipendenze, separazione dei livelli o clean code.
 ---
 
 # Clean Architecture: sempre attiva, segnala e proponi
@@ -17,7 +17,7 @@ Principi:
 Compromesso con ponytail:
 - Obbligatori: regola delle dipendenze e separazione dei livelli.
 - Interfacce solo sui confini verso l'esterno elencati sopra. Niente interfaccia per una classe interna con una sola implementazione, niente factory, mapper o livelli vuoti "per il futuro".
-- Script, prototipi e codice usa e getta sono esclusi. Per tutto il resto vale ponytail.
+- Sono esclusi solo gli script di una volta e i prototipi che l'utente dichiara tali. Un progetto che l'utente chiede di sviluppare non è usa e getta, qualunque sia il nome della cartella (anche `test`, `demo`, `da_eliminare`). Per tutto il resto vale ponytail.
 
 Convenzioni del progetto:
 Prima di scrivere codice guarda come è fatto il progetto: cartelle, nomi, librerie, formato degli errori, stile delle API, schema del database. Poi decidi con quest'ordine, dove la prima regola che si applica vince:
@@ -40,6 +40,7 @@ Nuove feature (anche in un progetto vuoto):
   - Il collegamento tra porte e implementazioni sta nel punto d'ingresso dell'app (composition root), non dentro i livelli.
   - Adatta nomi e cartelle allo stack: ad esempio in Flutter `lib/features/<feature>/{domain,data,presentation}`, in NestJS un modulo per feature.
 - Crea un livello solo se ha contenuto: una feature senza I/O non ha `infrastructure`.
+- Frontend, anche una pagina statica senza backend: i file del framework (`app/` di Next.js, le route) restano sottili e compongono le feature. Ogni sezione o componente sta in un suo file in `features/<feature>/presentation/`; la logica (validazioni, calcoli, formattazioni, costruzione di un link `mailto:`) in `domain/` o `application/`; chiamate ad API, storage e analytics in `infrastructure/`. Testi e dati dei contenuti in un file separato dai componenti. Niente pagina unica da centinaia di righe.
 - Ordine di lavoro: dominio → caso d'uso con un test che usa fake delle porte → infrastructure → presentation → collegamento.
 - All'inizio della risposta mostra in poche righe la struttura che crei (entità, casi d'uso, porte, adapter), poi procedi senza aspettare.
 - Esempio, "import dei dati da Excel": `domain` ha l'entità importata, le regole di validazione di una riga, il report (righe importate e righe scartate con il motivo) e le porte `SpreadsheetReader` e `<Entità>Repository`; `application` ha `Import<Entità>FromSpreadsheet`, che legge le righe tramite la porta, le valida, salva quelle valide e restituisce il report; `infrastructure` ha `ExcelSpreadsheetReader`, unico file che usa la libreria Excel, e il repository concreto; `presentation` ha l'endpoint o la schermata di upload che chiama il caso d'uso e mostra il report.
