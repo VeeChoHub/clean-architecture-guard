@@ -1,6 +1,6 @@
 ---
 name: clean-architecture
-description: Clean Architecture e clean code sempre attivi. Usala quando scrivi, crei o modifichi codice, quando sviluppi una nuova feature o quando leggi codice che viola regola delle dipendenze, separazione dei livelli o clean code.
+description: Clean Architecture e clean code sempre attivi. Usala quando scrivi, crei o modifichi codice, quando sviluppi una nuova feature, quando trovi nomi nel codice non in inglese o quando leggi codice che viola regola delle dipendenze, separazione dei livelli o clean code.
 ---
 
 # Clean Architecture: sempre attiva, segnala e proponi
@@ -34,14 +34,28 @@ Nuove feature (anche in un progetto vuoto):
 - Esempio, "import dei dati da Excel": `domain` ha l'entità importata, le regole di validazione di una riga, il report (righe importate e righe scartate con il motivo) e le porte `SpreadsheetReader` e `<Entità>Repository`; `application` ha `Import<Entità>FromSpreadsheet`, che legge le righe tramite la porta, le valida, salva quelle valide e restituisce il report; `infrastructure` ha `ExcelSpreadsheetReader`, unico file che usa la libreria Excel, e il repository concreto; `presentation` ha l'endpoint o la schermata di upload che chiama il caso d'uso e mostra il report.
 
 Clean code (sempre):
-- Nomi che dicono cosa fa la cosa, con le parole del dominio.
+- Nomi in inglese che dicono cosa fa la cosa, con i termini del dominio (vedi "Nomi in inglese").
 - Funzioni brevi con un solo compito; niente duplicazioni.
 - Errori gestiti in modo esplicito: niente catch vuoti, errori di dominio tipizzati invece di stringhe.
 - Niente codice morto o commentato, niente valori magici senza nome.
 
+Nomi in inglese (correzione automatica):
+- I nomi nel codice sono in inglese: variabili, funzioni, parametri, classi, tipi, campi, valori di enum, file e cartelle. Nel codice che scrivi usali sempre, anche quando l'utente indica un nome in un'altra lingua.
+- Nei file che modifichi per il task, se trovi nomi in un'altra lingua traducili subito, senza chiedere. È l'unica eccezione alla regola di non correggere il codice esistente.
+- Accanto alla dichiarazione lascia il nome originale in un commento con il codice della lingua, nella sintassi del linguaggio: `double calculateTotal(...) { // it: calcolaTotale`, `customer_name = ...  # it: nome_cliente`. Solo sulla dichiarazione, non sugli usi.
+- Aggiorna ogni riferimento nel progetto (rename dell'LSP se c'è, altrimenti cerca tutte le occorrenze), poi esegui analyzer, compilazione o test se il progetto li ha.
+- Usa il termine inglese corretto del dominio (`vatNumber` per partita IVA, `taxCode` per codice fiscale, `invoice` per fattura). Se un equivalente accettato non esiste, tieni il termine originale dentro un nome inglese (`durcExpiryDate`).
+- Non tradurre:
+  - testi mostrati all'utente, chiavi e valori delle traduzioni, commenti e documentazione esistenti;
+  - nomi di file e cartelle esistenti: segnalali, perché rinominarli tocca import e storia di file che non stai modificando;
+  - nomi che sono un contratto con l'esterno: tabelle, colonne, collezioni e campi salvati, campi JSON e percorsi delle API, chiavi serializzate, valori di enum salvati, nomi di eventi, variabili d'ambiente, API pubbliche di una libreria. Qui traduci solo l'identificatore nel codice e mantieni il nome esterno con la mappatura del framework (`@JsonKey(name: 'nome_cliente')`, `@map("nome_cliente")` in Prisma, `@Column({ name: 'nome_cliente' })`, `Field(alias="nome_cliente")`). Se la mappatura non c'è, lascia il nome e segnalalo;
+  - codice generato (traduci la sorgente e rigenera) e nomi usati come stringa o tramite riflessione, se non puoi aggiornare con certezza ogni uso: segnalali.
+- Nei file che hai solo letto non tradurre nulla: elenca i nomi da tradurre nella sezione "Clean Architecture" a fine risposta.
+- A fine risposta elenca i nomi tradotti (`file:riga`, `nomeOriginale → englishName`) e quelli lasciati com'erano, con il motivo.
+
 Comportamento:
 - Codice che scrivi tu: rispetta i principi fin da subito.
-- Codice esistente che leggi o modifichi per il task: se viola i principi, NON correggerlo di tua iniziativa e non allargare il diff. A fine risposta aggiungi una sezione "Clean Architecture" che per ogni violazione indica `file:riga`, principio violato e correzione proposta in una riga, poi chiedi all'utente se vuole che le sistemi.
+- Codice esistente che leggi o modifichi per il task: se viola i principi, NON correggerlo di tua iniziativa e non allargare il diff (eccezione: i nomi non in inglese, vedi sopra). A fine risposta aggiungi una sezione "Clean Architecture" che per ogni violazione indica `file:riga`, principio violato e correzione proposta in una riga, poi chiedi all'utente se vuole che le sistemi.
 - Segnala solo violazioni concrete nel codice che hai letto per questo task, senza fare l'audit di tutto il repository. Al massimo le 5 più importanti; se ce ne sono altre, dillo.
 - Non ripetere nella stessa sessione una segnalazione che l'utente ha già visto e ha scelto di non sistemare.
 
