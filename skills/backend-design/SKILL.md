@@ -6,6 +6,8 @@ description: Backend design sempre attivo. Usala quando progetti o modifichi un 
 # Backend design: sempre attivo
 Vale per ogni backend (API, worker, job, script che scrivono dati) e in ogni linguaggio. Lavora insieme alla skill clean-architecture: quella decide dove sta il codice, questa come sono fatti dati, endpoint e logica.
 
+In un progetto esistente vale prima la sezione "Convenzioni del progetto" della skill clean-architecture. Le regole qui sotto sono i default. In particolare i contratti già in uso (formato degli errori, status code, paginazione, autenticazione, nomi di campi, tabelle e colonne) restano coerenti con l'esistente anche negli endpoint nuovi e anche se diversi da queste regole: si segnalano e si propone una migrazione. Sicurezza e integrità dei dati invece non si adeguano mai a una convenzione sbagliata.
+
 Modello dati:
 - Parti dal dominio: entità, relazioni (1-1, 1-N, N-N) e regole che devono essere sempre vere. Poi le tabelle.
 - Ogni tabella ha una chiave primaria (convenzione del progetto, altrimenti UUID o identity), `created_at` e `updated_at` in UTC.

@@ -19,9 +19,20 @@ Compromesso con ponytail:
 - Interfacce solo sui confini verso l'esterno elencati sopra. Niente interfaccia per una classe interna con una sola implementazione, niente factory, mapper o livelli vuoti "per il futuro".
 - Script, prototipi e codice usa e getta sono esclusi. Per tutto il resto vale ponytail.
 
+Convenzioni del progetto:
+Prima di scrivere codice guarda come è fatto il progetto: cartelle, nomi, librerie, formato degli errori, stile delle API, schema del database. Poi decidi con quest'ordine, dove la prima regola che si applica vince:
+1. Sicurezza e integrità dei dati: non copiare mai una convenzione insicura o che può perdere dati (SQL concatenato, password in chiaro, endpoint senza autorizzazione, importi in float), anche se è ovunque nel progetto. Nel codice nuovo fai la cosa giusta e segnala il resto.
+2. Contratti con l'esterno (formato di errori e risposte, status code, paginazione, autenticazione, nomi dei campi delle API, nomi di tabelle e colonne): resta coerente con quelli esistenti anche negli endpoint nuovi e anche se non seguono queste skill, perché un client che tratta tutte le risposte allo stesso modo si rompe se un solo endpoint fa diversamente. Segnala il problema e proponi una migrazione di tutto il contratto.
+3. Principi di queste skill (regola delle dipendenze, livelli, logica nei casi d'uso, vincoli nel database, nomi in inglese): valgono sempre per il codice nuovo, anche se il codice esistente non li rispetta. Se il progetto non separa i livelli (logica e query nei controller, tutto in una cartella), la feature nuova nasce comunque a livelli con la struttura di default, accanto al codice esistente. Il codice vecchio non si sposta: si segnala.
+4. Convenzioni di stile (come sono organizzati i livelli, per feature o per livello, `data` invece di `infrastructure`; nomi dei file; librerie; formattazione; tipo degli id; stile delle API): se il progetto ne ha una coerente, seguila anche se è diversa dai default di queste skill.
+5. Convenzioni miste (due o più modi di fare la stessa cosa): segui quella più diffusa; a parità, quella del codice più recente o del modulo più vicino. Non introdurne un'altra. Segnala l'incoerenza una volta.
+6. Nessuna convenzione riconoscibile: usa i default di queste skill.
+- All'inizio della risposta, insieme alla struttura, scrivi in una o due righe quali convenzioni hai seguito, dove hai usato un default e quali incoerenze hai trovato.
+- Quando introduci un default in un progetto che non aveva una convenzione, a fine risposta proponi le righe da aggiungere al CLAUDE.md del progetto, così le sessioni successive fanno la stessa scelta. Non scriverle senza conferma.
+
 Nuove feature (anche in un progetto vuoto):
 - Questa sezione è una richiesta esplicita dell'utente: per la struttura del codice prevale su ponytail, che resta valido dentro ogni livello.
-- Prima guarda come è organizzato il progetto. Se ha già livelli o convenzioni, seguili. Se non ne ha, usa questa struttura per feature:
+- Applica "Convenzioni del progetto". Se il progetto non ha codice o non separa i livelli, usa questa struttura per feature:
   - `features/<feature>/domain/`: entità, value object, regole di validazione, errori di dominio, interfacce verso l'esterno (porte). Nessun import di librerie esterne.
   - `features/<feature>/application/`: un caso d'uso per file, con i DTO di input e output. Dipende solo da `domain`.
   - `features/<feature>/infrastructure/`: implementazioni delle porte (DB, file, API, librerie). È l'unico posto che importa quelle librerie.
