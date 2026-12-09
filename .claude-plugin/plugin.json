@@ -1,5 +1,5 @@
 {
   "name": "clean-architecture-guard",
-  "version": "1.0.0",
-  "description": "Clean Architecture e clean code sempre attivi: nuove feature già a livelli, violazioni nel codice esistente segnalate e proposte, mai corrette senza chiedere."
+  "version": "1.1.0",
+  "description": "Clean Architecture, clean code e backend design sempre attivi: nuove feature già a livelli con schema dati ed endpoint progettati, violazioni nel codice esistente segnalate e proposte, mai corrette senza chiedere."
 }

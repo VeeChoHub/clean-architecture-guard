@@ -5,7 +5,7 @@
     {
       "name": "clean-architecture-guard",
       "source": "./",
-      "description": "Clean Architecture e clean code sempre attivi."
+      "description": "Clean Architecture, clean code e backend design sempre attivi."
     }
   ]
 }
