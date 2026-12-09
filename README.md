@@ -20,3 +20,20 @@ Un hook `SessionStart` carica in ogni sessione le due skill sempre attive. Un ho
 /plugin marketplace add VeeChoHub/clean-architecture-guard
 /plugin install clean-architecture-guard@clean-architecture-guard
 ```
+
+## Aggiornamento
+
+Da terminale, prima scarica la versione nuova del marketplace, poi aggiorna il plugin:
+
+```bash
+claude plugin marketplace update clean-architecture-guard
+claude plugin update clean-architecture-guard@clean-architecture-guard
+```
+
+Le regole nuove valgono dalla sessione successiva: chiudi e riapri Claude Code, oppure avvia una nuova sessione.
+
+Per vedere la versione installata:
+
+```bash
+claude plugin list
+```

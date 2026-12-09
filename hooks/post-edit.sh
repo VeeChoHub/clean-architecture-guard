@@ -3,6 +3,7 @@
 input=$(cat)
 f=$(printf '%s' "$input" | jq -r '.tool_input.file_path // .tool_response.filePath // empty')
 [ -n "$f" ] || exit 0
+case "$f" in *.md|*.mdx|*.txt|*.rst|*.adoc) exit 0 ;; esac  # documentazione: niente da ricontrollare
 cwd=$(printf '%s' "$input" | jq -r '.cwd // empty')
 rel=${f#"$cwd"/}  # solo il percorso dentro il progetto, così le cartelle che lo contengono non contano
 msg=""
@@ -14,7 +15,7 @@ case "$f" in
     ;;
 esac
 # ponytail: euristica su nomi e contenuto; un falso positivo costa solo un promemoria.
-sensitive_path='auth|login|logout|signin|signup|session|token|jwt|oauth|passw|permission|role|(^|[^a-z])acls?([^a-z]|$)|polic|(^|[^a-z])rls([^a-z]|$)|secur|guard|middleware|secret|credential|crypto|payment|billing|checkout|webhook|upload|admin|prompt|llm|\.rules$|(^|/)\.env'
+sensitive_path='auth|login|logout|signin|signup|session|token|jwt|oauth|passw|permission|role|(^|[^a-z])acls?([^a-z]|$)|polic|(^|[^a-z])rls([^a-z]|$)|secur|\.guard\.|(^|/)guards/|middleware|secret|credential|crypto|payment|billing|checkout|webhook|upload|admin|prompt|llm|\.rules$|(^|/)\.env'
 sensitive_content='create policy|row level security|security definer|service_role|grant |revoke |request\.auth|allow (read|write)|jwt|bcrypt|argon2|password|api[_-]?key|secret|innerhtml|dangerouslysetinnerhtml|v-html|eval\(|child_process|subprocess|shell=true|queryrawunsafe|executerawunsafe|\.raw\(|system prompt|role: *.system'
 if printf '%s' "$rel" | tr '[:upper:]' '[:lower:]' | grep -qE "$sensitive_path" \
    || { [ "$code" = 1 ] && [ -f "$f" ] && grep -qiIE "$sensitive_content" "$f"; }; then
