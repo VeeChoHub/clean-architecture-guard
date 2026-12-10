@@ -34,12 +34,13 @@ Logica:
 - La logica di business sta nei casi d'uso (skill clean-architecture), non in controller, trigger o stored procedure.
 - Un caso d'uso che scrive più cose lo fa in una transazione. Nessuna chiamata esterna (HTTP, email, code) dentro una transazione: gli effetti collaterali partono dopo il commit.
 - Dove due richieste possono modificare lo stesso record: aggiornamenti atomici o optimistic locking (colonna `version`). Mai leggi-modifica-scrivi senza protezione su saldi, contatori e giacenze.
+- Limiti e quote (al massimo N per utente), unicità e disponibilità si fanno rispettare nel database (vincolo, trigger, lock) o con un'unica operazione atomica. Contare e poi inserire non basta: con richieste in parallelo il limite salta.
 - Niente query dentro i cicli (N+1): usa join, caricamento delle relazioni o query in batch.
 - Chiamate esterne sempre con timeout; ritenta solo quelle idempotenti, con backoff.
 - Niente cache, code, microservizi, CQRS o event sourcing senza un motivo concreto nel task.
 
 Sicurezza:
-- Prima di scrivere o modificare codice sensibile carica la skill `clean-architecture-guard:security-basics` con lo strumento Skill, una volta per task, e applicala. È sensibile ciò che tocca autenticazione, autorizzazione, ruoli e permessi, policy RLS, regole Firebase, query o comandi costruiti con input esterni, upload, segreti, pagamenti, webhook, dati personali, prompt e tool di un LLM. Le regole qui sotto sono il minimo sempre attivo.
+- Prima di scrivere o modificare codice sensibile carica la skill `clean-architecture-guard:security-basics` con lo strumento Skill, una volta per task, e applicala. È sensibile ciò che tocca autenticazione, autorizzazione, ruoli e permessi, policy RLS, regole Firebase, query o comandi costruiti con input esterni, upload, segreti, pagamenti, webhook, dati personali (anche un form senza backend), prompt e tool di un LLM. Le regole qui sotto sono il minimo sempre attivo.
 - Ogni endpoint richiede autenticazione, salvo quelli dichiarati pubblici.
 - L'autorizzazione controlla il singolo record (questo utente può vedere o modificare questa risorsa?), non solo che l'utente abbia fatto l'accesso.
 - Query parametrizzate o ORM, mai stringhe concatenate.
@@ -51,7 +52,7 @@ Osservabilità:
 - Un endpoint di health check.
 
 Nuove feature:
-- All'inizio della risposta, insieme alla struttura dei livelli, mostra in poche righe: tabelle o collezioni (campi, chiavi, vincoli, relazioni) o le modifiche a quelle esistenti, endpoint (metodo, percorso, input, output, status code), regole principali e dove servono transazioni. Poi procedi. Per le scelte aperte usa un default ragionevole e dichiaralo.
+- All'inizio della risposta, insieme alla struttura dei livelli, mostra in poche righe: tabelle o collezioni (campi, chiavi, vincoli, relazioni) o le modifiche a quelle esistenti, endpoint (metodo, percorso, input, output, status code), regole principali e dove servono transazioni. Poi procedi. Per le scelte aperte facili da cambiare usa un default ragionevole e dichiaralo; quelle costose da cambiare (database, modello dei dati, autenticazione, integrazioni esterne) chiedile prima di scrivere codice.
 - Esempio, "import dei dati da Excel": tabella `customers` con UNIQUE sull'email; `POST /customers/imports` con limite di dimensione e di righe, che risponde con il report (righe importate e righe scartate con il motivo). Se i file possono essere grandi, l'import diventa un job: 202 con l'id, e `GET /customers/imports/{id}` restituisce stato e report. Righe validate una per una, salvataggio in transazione, duplicati gestiti con una regola esplicita (saltare, aggiornare o scartare con motivo).
 
 Comportamento:

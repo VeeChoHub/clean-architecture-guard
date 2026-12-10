@@ -7,7 +7,7 @@
     {
       "name": "clean-architecture-guard",
       "source": "./",
-      "description": "Clean Architecture, clean code, backend design e cybersecurity di base."
+      "description": "Clean Architecture, clean code, backend design, cybersecurity di base e preparazione alla produzione."
     }
   ]
 }

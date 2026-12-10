@@ -1,6 +1,6 @@
 ---
 name: security-basics
-description: Cybersecurity di base per backend, permessi e funzioni AI. Caricala prima di scrivere o modificare autenticazione, autorizzazione, ruoli e permessi, policy RLS, regole di sicurezza Firebase (Firestore, Storage), query o comandi costruiti con input esterni, upload di file, segreti e chiavi, pagamenti, webhook, dati personali, prompt e tool di un LLM che ricevono contenuti esterni. Copre SQL e NoSQL injection, prompt injection, RLS, IDOR, XSS, SSRF, CSRF e gestione dei segreti.
+description: Cybersecurity di base per backend, permessi e funzioni AI. Caricala prima di scrivere o modificare autenticazione, autorizzazione, ruoli e permessi, policy RLS, regole di sicurezza Firebase (Firestore, Storage), query o comandi costruiti con input esterni, upload di file, segreti e chiavi, pagamenti, webhook, dati personali (anche un form senza backend), prompt e tool di un LLM che ricevono contenuti esterni. Copre SQL e NoSQL injection, prompt injection, RLS, IDOR, XSS, SSRF, CSRF e gestione dei segreti.
 ---
 
 # Cybersecurity di base
@@ -39,6 +39,7 @@ Autenticazione:
 - Password con argon2id o bcrypt, mai con hash veloci (MD5, SHA). Niente crittografia scritta a mano.
 - Sessioni in cookie `HttpOnly`, `Secure` e `SameSite`. Con i JWT verifica firma e algoritmo (mai `none`), `exp`, `aud` e `iss`; access token brevi e refresh token ruotati.
 - Login, OTP e reset della password con limite di tentativi e messaggi che non rivelano se un account esiste. Token di reset monouso, con scadenza breve, salvati come hash.
+- Se login e registrazione passano dal tuo server, il provider di autenticazione vede l'IP del server e non quello dell'utente, quindi il suo limite ai tentativi non protegge. Applica tu il limite, per IP reale del client e per account, oppure inoltra l'IP del client se il provider lo supporta.
 
 Autorizzazione:
 - Ogni endpoint verifica che l'utente possa agire su quella risorsa specifica (IDOR): la risorsa appartiene all'utente o al suo tenant.
@@ -55,7 +56,7 @@ RLS (PostgreSQL, Supabase):
 - Le funzioni `SECURITY DEFINER` scavalcano la RLS: tienile minime, imposta `search_path`, controlla l'utente al loro interno e togli `EXECUTE` a `public`. Le viste scavalcano la RLS se non sono `security_invoker` (PostgreSQL 15 e successivi).
 - Indici sulle colonne usate nelle policy.
 - Supabase: la chiave `anon` è pubblica e la RLS è l'unica protezione; la chiave `service_role` sta solo sul server. Anche i bucket di Storage hanno le loro policy.
-- Ogni policy nuova si prova con almeno tre identità: anonimo, proprietario, altro utente.
+- Ogni policy nuova si prova con almeno tre identità (anonimo, proprietario, altro utente, più l'admin se esiste) e per ogni operazione, letture e scritture.
 
 Regole Firebase (Firestore, Storage, Realtime Database):
 - Si parte da `allow read, write: if false;` e si apre solo il necessario.
@@ -81,7 +82,8 @@ Web e API:
 - Agli utenti errori generici; i dettagli solo nei log.
 
 Dati personali e log:
-- Raccogli solo i dati che servono. Niente dati personali, token o password nei log e negli URL.
+- Raccogli solo i dati che servono. Niente dati personali, token o password nei log e negli URL inviati a un server, perché percorsi e query string finiscono nei log. Un link `mailto:` o `tel:` che resta sul dispositivo dell'utente non conta.
+- Form: limite di lunghezza su ogni campo (`maxLength` nell'interfaccia e controllo nella validazione), così anche le espressioni regolari lavorano su input brevi.
 - Registra gli eventi di sicurezza (accessi falliti, permessi negati, azioni di amministrazione) senza dati sensibili.
 
 Dipendenze:
@@ -90,5 +92,5 @@ Dipendenze:
 Comportamento:
 - Codice che scrivi o modifichi in questo task: applica queste regole sempre, anche se il resto del progetto non lo fa. Le righe che tocchi non restano vulnerabili.
 - Mai disattivare un controllo di sicurezza (RLS, regole, controlli di accesso, CSRF, verifica dei certificati) per far funzionare qualcosa. Se un permesso blocca un test, correggi la policy invece di aprirla.
-- Quando modifichi policy RLS o regole Firebase, scrivi o aggiorna il test che le prova con anonimo, proprietario e altro utente.
+- Quando modifichi policy RLS o regole Firebase, scrivi o aggiorna il test che le prova con anonimo, proprietario e altro utente, in lettura e in scrittura.
 - Codice esistente: le vulnerabilità che trovi non si correggono di tua iniziativa. A fine risposta, prima di ogni altra segnalazione, aggiungi una sezione "Sicurezza" con gravità (critica, alta, media), `file:riga`, come verrebbe sfruttata in una riga e correzione proposta, poi chiedi all'utente se vuole che le sistemi.
